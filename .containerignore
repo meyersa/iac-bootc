@@ -1,0 +1,10 @@
+*
+!Containerfile
+!rootfs/
+!rootfs/**
+!scripts/
+!scripts/check-image.sh
+!scripts/mock-bundle.py
+!tests/
+!tests/**
+!scripts/validate-bundle.py

@@ -1,0 +1,18 @@
+[Unit]
+Description=Bootstrap IAC identities from the provisioned host bundle
+After=local-fs.target systemd-sysusers.service systemd-tmpfiles-setup.service
+Before=sshd.service iac-deploy.service
+ConditionPathExists=/var/lib/iac/bootstrap/bundle.json
+ConditionPathExists=!/var/lib/iac/bootstrap.complete
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ExecStart=/usr/bin/python3 -I /usr/libexec/iac/host-service.py bootstrap
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+*.key
+*.pem
+artifacts/
+__pycache__/
+local/

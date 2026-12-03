@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "host": {
+    "schema_version": 1,
+    "identity": {
+      "break_glass": {
+        "username": "replace_breakglass_user",
+        "authorized_keys": ["REPLACE_WITH_YOUR_PUBLIC_SSH_KEY"]
+      },
+      "deployment": {
+        "username": "replace_deployment_user",
+        "authorized_keys": ["REPLACE_WITH_DEPLOYMENT_PUBLIC_SSH_KEY"]
+      }
+    }
+  },
+  "controller": {
+    "deployment_ssh_private_key": "REPLACE_WITH_DEPLOYMENT_PRIVATE_KEY_FOR_ACTIONS_ONLY"
+  }
+}

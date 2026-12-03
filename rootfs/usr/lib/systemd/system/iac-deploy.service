@@ -1,0 +1,14 @@
+[Unit]
+Description=Apply a validated IAC deployment request
+Wants=network-online.target
+Requires=iac-bootstrap.service
+After=network-online.target iac-bootstrap.service
+RefuseManualStop=yes
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+Environment=PATH=/usr/sbin:/usr/bin
+ExecStart=/usr/bin/python3 -I /usr/libexec/iac/host-service.py deploy
+TimeoutStartSec=30min

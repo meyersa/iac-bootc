@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "request_id": "00000000-0000-4000-8000-000000000001",
+  "operation": "stage",
+  "image": "ghcr.io/replace-owner/replace-host-image@sha256:REPLACE_WITH_64_LOWERCASE_HEX_DIGEST"
+}

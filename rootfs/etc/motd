@@ -1,0 +1,12 @@
+Image-managed Fedora bootc host
+
+OS packages and service definitions are maintained in the bootc image.
+Use the GitHub Actions release workflow for infrastructure changes.
+
+Read-only inspection:
+  bootc status
+  systemctl --failed
+  journalctl -b
+  podman ps
+
+Host identity, credentials and application data are deployment/runtime inputs.

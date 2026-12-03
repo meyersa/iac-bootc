@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone target="default">
+  <short>IAC host</short>
+  <description>Base host application ingress is SSH only. Derived images add role-specific services.</description>
+  <service name="ssh"/>
+</zone>

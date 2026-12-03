@@ -1,0 +1,12 @@
+polkit.addRule(function(action, subject) {
+    if (!subject.isInGroup("iac-deploy")) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "iac-deploy.service" &&
+        action.lookup("verb") == "start") {
+        return polkit.Result.YES;
+    }
+    // This identity has one privileged entry point, not general polkit access.
+    return polkit.Result.NO;
+});

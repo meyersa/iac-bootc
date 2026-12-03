@@ -1,0 +1,89 @@
+name: Build bootc candidate
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate a disposable Oracle bootstrap bundle
+        run: |
+          python3 -B scripts/mock-bundle.py --output "$RUNNER_TEMP/mock-bootstrap"
+          python3 -B scripts/validate-bundle.py "$RUNNER_TEMP/mock-bootstrap/oracle-bundle.json"
+      - name: Check the exact polkit permission rule
+        run: node tests/check-polkit.cjs rootfs/usr/share/polkit-1/rules.d/00-iac-deploy.rules
+      - name: Install build tooling
+        run: sudo apt-get update && sudo apt-get install -y podman
+      - name: Build and check test target
+        run: |
+          sudo podman build --format oci --cap-add=all --security-opt label=disable \
+            --target test --tag localhost/iac-bootc:test .
+      - name: Build and check runtime target
+        run: |
+          sudo podman build --format oci --cap-add=all --security-opt label=disable \
+            --target runtime --tag localhost/iac-bootc:runtime .
+          sudo podman run --rm --network=none --entrypoint bash \
+            --volume "$PWD/scripts:/checks:ro" \
+            localhost/iac-bootc:runtime /checks/check-image.sh
+          sudo podman save --format oci-archive \
+            --output "$RUNNER_TEMP/runtime.oci.tar" localhost/iac-bootc:runtime
+          sudo chmod 0644 "$RUNNER_TEMP/runtime.oci.tar"
+      - name: Scan the runtime artifact
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          version: v0.77.0
+          input: ${{ runner.temp }}/runtime.oci.tar
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+      - name: Publish architecture candidate
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          image="ghcr.io/${REPOSITORY,,}:candidate-${GITHUB_SHA}-${ARCH}"
+          printf '%s' "$REGISTRY_TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          sudo podman tag localhost/iac-bootc:runtime "$image"
+          sudo podman push "$image"
+  manifest:
+    needs: image
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Assemble tested architectures
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y podman
+          image="ghcr.io/${REPOSITORY,,}:candidate-${GITHUB_SHA}"
+          printf '%s' "$REGISTRY_TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          sudo podman manifest create candidate "${image}-amd64" "${image}-arm64"
+          sudo podman manifest push --all --digestfile "$RUNNER_TEMP/digest" candidate "docker://${image}"
+          printf 'Candidate: `%s@%s`\n\nContainer checks and vulnerability scan passed on both architectures. VM boot validation is still required before deployment.\n' \
+            "${image%:*}" "$(cat "$RUNNER_TEMP/digest")" >> "$GITHUB_STEP_SUMMARY"
