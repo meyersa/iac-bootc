@@ -37,7 +37,7 @@ On Fedora, use Podman with the same targets. These are isolated development chec
 
 ## GitHub Actions
 
-`image.yml` explicitly builds the test and runtime targets on native amd64/arm64 runners, runs checks against the actual runtime artifact and scans its OCI archive with a pinned Trivy action/version. The initial scan gate blocks fixable HIGH/CRITICAL vulnerabilities. Main publishes architecture candidates and assembles a combined digest only after both jobs pass; PRs do not publish. No host is contacted.
+`image.yml` explicitly builds the test and runtime targets on native amd64/arm64 runners, runs checks against the actual runtime artifact and scans its OCI image layout with a pinned Trivy action/version. The initial scan gate blocks fixable HIGH/CRITICAL vulnerabilities. Main publishes architecture candidates and assembles a combined digest only after both jobs pass; PRs do not publish. No host is contacted.
 
 This is a bootstrap candidate-building workflow. It must be exercised on GitHub after this repository is created and the source is published. Establish its conventions in this repository before later extracting common implementation into `iac-ci`. Auto-merge policy, base-update PR creation in `iac-oracle`, VM boot/upgrade/rollback tests and deployment automation are not yet implemented. Candidate publication is not production promotion; do not deploy a candidate before those VM checks and host provisioning are established.
 

@@ -43,14 +43,14 @@ jobs:
           sudo podman run --rm --network=none --entrypoint bash \
             --volume "$PWD/scripts:/checks:ro" \
             localhost/iac-bootc:runtime /checks/check-image.sh
-          sudo podman save --format oci-archive \
-            --output "$RUNNER_TEMP/runtime.oci.tar" localhost/iac-bootc:runtime
-          sudo chmod 0644 "$RUNNER_TEMP/runtime.oci.tar"
+          sudo podman save --format oci-dir \
+            --output "$RUNNER_TEMP/runtime.oci" localhost/iac-bootc:runtime
+          sudo chmod -R a+rX "$RUNNER_TEMP/runtime.oci"
       - name: Scan the runtime artifact
         uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
         with:
           version: v0.77.0
-          input: ${{ runner.temp }}/runtime.oci.tar
+          input: ${{ runner.temp }}/runtime.oci
           scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true

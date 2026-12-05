@@ -1,5 +1,5 @@
-# Fedora 45 multi-architecture index, verified against Quay on 2026-12-02.
-FROM quay.io/fedora/fedora-bootc:45@sha256:8837717a65f1f0e9f7ed5ae930e0ac1d150b481813637a82684277061947521f AS base
+# Fedora 45 multi-architecture index, verified against Quay on 2026-12-04.
+FROM quay.io/fedora/fedora-bootc:45@sha256:af8c13aa0d365ceb9bc82f0245da840e21efc9c95e9e809c572cf4bdc1d48cb4 AS base
 
 # Ansible's Python/SELinux bindings and the universal container-host prerequisites.
 RUN dnf -y install podman openssh-server sudo firewalld polkit shadow-utils python3 python3-libselinux \
