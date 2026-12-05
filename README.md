@@ -1,6 +1,6 @@
 # Reusable Fedora bootc base
 
-A fresh Fedora 45 bootc foundation for multiple hosts. Universal prerequisites live here; Oracle applications and role-specific settings belong in `iac-oracle`.
+A Fedora 46 development bootc foundation for multiple hosts. Universal prerequisites live here; Oracle applications and role-specific settings belong in `iac-oracle`.
 
 ## Image contents
 
