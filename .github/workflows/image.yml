@@ -46,16 +46,31 @@ jobs:
           sudo podman save --format oci-dir \
             --output "$RUNNER_TEMP/runtime.oci" localhost/iac-bootc:runtime
           sudo chmod -R a+rX "$RUNNER_TEMP/runtime.oci"
-      - name: Scan the runtime artifact
-        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
-        with:
-          version: v0.77.0
-          input: ${{ runner.temp }}/runtime.oci
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: '1'
-          format: table
+      - name: Download Grype
+        id: grype
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+      - name: Scan the runtime artifact with Grype
+        env:
+          GRYPE: ${{ steps.grype.outputs.cmd }}
+        run: |
+          report="$RUNNER_TEMP/grype.json"
+          scan_status=0
+          "$GRYPE" "oci-dir:$RUNNER_TEMP/runtime.oci" \
+            --only-fixed --fail-on high --output table --output "json=$report" || scan_status=$?
+          if [ "$scan_status" -ne 0 ] && [ "$scan_status" -ne 2 ]; then
+            exit "$scan_status"
+          fi
+          python3 - "$report" <<'PYTHON'
+          import json
+          import sys
+
+          with open(sys.argv[1]) as report:
+              distro = json.load(report).get("distro") or {}
+          if distro.get("name") != "fedora" or not distro.get("version"):
+              raise SystemExit(f"Grype did not identify a Fedora release: {distro}")
+          print(f"Grype identified Fedora {distro['version']}")
+          PYTHON
+          exit "$scan_status"
       - name: Publish architecture candidate
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
