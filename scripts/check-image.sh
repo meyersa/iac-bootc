@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Runs inside the built image. Boot, upgrade and rollback require a separate VM.
 set -euo pipefail
-rpm -q bootc podman openssh-server sudo firewalld polkit shadow-utils python3 python3-libselinux
-command -v bootc podman python3 sshd firewall-offline-cmd >/dev/null
+rpm -q bootc podman openssh-server sudo firewalld polkit shadow-utils python3 python3-libselinux alloy nftables oci-cli
+command -v bootc podman python3 sshd firewall-offline-cmd alloy crowdsec-firewall-bouncer oci >/dev/null
+alloy --version
+crowdsec-firewall-bouncer -version
+oci --version
 # Preserve Fedora's composefs-backed read-only root setup.
 python3 - <<'PY'
 import configparser
@@ -49,5 +52,5 @@ systemctl is-enabled sshd.service firewalld.service iac-bootstrap.service
 [[ "$(firewall-offline-cmd --get-default-zone)" == iac-host ]]
 firewall-offline-cmd --check-config
 bootc container lint
-systemd-analyze verify --man=no /usr/lib/systemd/system/iac-bootstrap.service /usr/lib/systemd/system/iac-deploy.service
+systemd-analyze verify --man=no /usr/lib/systemd/system/iac-bootstrap.service /usr/lib/systemd/system/iac-deploy.service /usr/lib/systemd/system/crowdsec-firewall-bouncer.service
 printf '%s\n' 'Image configuration checks passed; VM boot validation remains required.'

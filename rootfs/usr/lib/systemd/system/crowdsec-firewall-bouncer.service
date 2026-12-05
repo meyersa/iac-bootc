@@ -1,0 +1,15 @@
+[Unit]
+Description=CrowdSec firewall bouncer
+Wants=network-online.target
+After=network-online.target firewalld.service
+ConditionPathExists=/var/lib/iac/credentials/crowdsec-firewall-bouncer.yaml
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/crowdsec-firewall-bouncer -c /var/lib/iac/credentials/crowdsec-firewall-bouncer.yaml -t
+ExecStart=/usr/bin/crowdsec-firewall-bouncer -c /var/lib/iac/credentials/crowdsec-firewall-bouncer.yaml
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

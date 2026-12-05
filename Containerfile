@@ -1,8 +1,13 @@
 # Pin the Fedora 46 development index. Dependabot checks this base reference weekly.
 FROM quay.io/fedora/fedora-bootc:46@sha256:baaaae7ee6c12cbc1a368b33298df66e57cc8d38bdf0267ac0683040bd35b119 AS base
 
-# Ansible's Python/SELinux bindings and the universal container-host prerequisites.
-RUN dnf -y install podman openssh-server sudo firewalld polkit shadow-utils python3 python3-libselinux \
+# Universal host packages and checksum-verified host agents.
+COPY rootfs/usr/lib/sysusers.d/iac-alloy.conf /usr/lib/sysusers.d/
+COPY scripts/install-host-agents.sh /tmp/iac-install-host-agents.sh
+RUN systemd-sysusers /usr/lib/sysusers.d/iac-alloy.conf \
+    && bash /tmp/iac-install-host-agents.sh podman openssh-server sudo firewalld polkit shadow-utils \
+        python3 python3-libselinux nftables oci-cli \
+    && rm -f /tmp/iac-install-host-agents.sh \
     && dnf clean all \
     && rm -rf /run/dnf /var/cache/libdnf5 /var/lib/dnf/repos \
     && rm -f /var/log/dnf5.log /var/cache/ldconfig/aux-cache

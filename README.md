@@ -19,6 +19,8 @@ No workloads, real Oracle credentials, actual account names/keys, hostname, WARP
 
 The OS is image-owned/read-only when booted, rather than configured with host-side package installs. `/etc` retains the upstream persistent configuration semantics; `/var` remains writable for application data, container storage and secrets. Image rollback does not rewind that data. Tightening `/etc` to transient mode is a separate decision after provisioning/identity and secret handling are defined.
 
+Alloy and the CrowdSec firewall bouncer ship in the base alongside the Fedora OCI CLI. The build verifies the Alloy and bouncer release checksums for amd64 and arm64. Host roles provide configuration and enable the agents when their endpoints and credentials are ready.
+
 Packages are installed during image build. The Fedora base is digest-pinned; additional RPMs resolve from Fedora repositories at build time, so this is not yet a fully frozen RPM snapshot.
 
 ## Local development on macOS
