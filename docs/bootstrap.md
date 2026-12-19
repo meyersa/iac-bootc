@@ -54,7 +54,7 @@ Generated private files are mode 0600 and the output directory is 0700. The gene
 
 This gets the first access keys onto the host without relying on an SSH session that cannot yet exist. The controller section/private key is not part of the installed bootstrap file. The break-glass key is not used for routine releases.
 
-## Routine deployment trigger
+## Legacy deployment request interface
 
 The deployment account may upload a bounded JSON request to `/var/spool/iac-deploy/request.json` (mode 0600, owned by that account) and run:
 
@@ -74,7 +74,7 @@ The generic base ships deployment **disabled** in `/usr/share/iac/deployment-pol
 
 Signature keys/identity, Oracle credential materialization, activation timing/proof, post-reboot health verification and recovery integration are still outstanding. Keep deployment disabled until those contracts and the Oracle role are ready. `stage` only prepares an OS update; `apply` may disconnect SSH by rebooting. A systemd job/command return is not proof that the new image booted successfully.
 
-The current service handles the bootstrap identities and OS image request boundary. It does not yet populate workload Podman secrets or host-service credentials. Do not enable apply for an unprepared workload image. Actions will enforce the maintenance window and owner-trigger policy when that release path is implemented; requests have no unauthenticated timing-override field.
+The current service handles the bootstrap identities and OS image request boundary. It does not yet populate workload Podman secrets or host-service credentials. Do not enable apply for an unprepared workload image. Routine activation is planned through the host-owned updater documented in `iac-workspace/docs/decisions/0008-host-pull-delivery.md`. The legacy request interface remains disabled by default and has no unauthenticated timing-override field.
 
 ## Test scope
 
