@@ -1,5 +1,5 @@
 # Pin the Fedora 46 development index. Dependabot checks this base reference weekly.
-FROM quay.io/fedora/fedora-bootc:46@sha256:dc31c708d75cd7693846b361fa4f31e9c842605cf50f49e69d2c9d868be6769f AS base
+FROM quay.io/fedora/fedora-bootc:46@sha256:692e04ee011769d3244779773325fc7c304be3cda2e51359dcb7f53edd7cc621 AS base
 
 # Universal host packages and checksum-verified host agents.
 COPY rootfs/usr/lib/sysusers.d/iac-alloy.conf /usr/lib/sysusers.d/
