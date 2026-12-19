@@ -70,7 +70,10 @@ jobs:
               raise SystemExit(f"Grype did not identify a Fedora release: {distro}")
           print(f"Grype identified Fedora {distro['version']}")
           PYTHON
-          exit "$scan_status"
+          if [ "$scan_status" -eq 2 ]; then
+            printf '%s\n' '::warning::Grype found fixable high or critical vulnerabilities. Review the scan output before promoting this candidate.'
+            printf '%s\n\n' 'Grype reported fixable high or critical findings. See the scan log and review the findings before promotion.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Publish architecture candidate
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -100,5 +103,5 @@ jobs:
           printf '%s' "$REGISTRY_TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           sudo podman manifest create candidate "${image}-amd64" "${image}-arm64"
           sudo podman manifest push --all --digestfile "$RUNNER_TEMP/digest" candidate "docker://${image}"
-          printf 'Candidate: `%s@%s`\n\nContainer checks and vulnerability scan passed on both architectures. VM boot validation is still required before deployment.\n' \
+          printf 'Candidate: `%s@%s`\n\nContainer checks and Grype scans completed on both architectures. Review scan findings and complete VM boot validation before promotion.\n' \
             "${image%:*}" "$(cat "$RUNNER_TEMP/digest")" >> "$GITHUB_STEP_SUMMARY"

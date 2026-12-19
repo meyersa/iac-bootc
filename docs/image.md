@@ -23,7 +23,7 @@ Packages are installed during image build. The Fedora base is digest-pinned; add
 
 ## GitHub Actions
 
-`image.yml` explicitly builds the test and runtime targets on native amd64/arm64 runners, runs checks against the actual runtime artifact and scans its OCI image layout with the Grype release bundled by the SHA-pinned Anchore download action. Dependabot checks that action weekly. The scan requires Grype to identify Fedora and blocks fixable HIGH/CRITICAL vulnerabilities. Main publishes architecture candidates and assembles a combined digest only after both jobs pass; PRs do not publish. No host is contacted.
+`image.yml` builds the test and runtime targets on native amd64 and arm64 runners, checks the runtime artifact, and scans its OCI image layout with the Grype release bundled by the SHA-pinned Anchore download action. Dependabot checks that action weekly. Candidate builds require a completed scan that identifies Fedora. Fixable high and critical findings appear as warnings in the workflow and require review before promotion. Scanner errors and invalid or unrecognized reports still fail the job. Main publishes architecture candidates and assembles a combined digest after both jobs pass. PRs run validation without publishing.
 
 The workflow produces candidate images. Host activation policy is shared across repositories and is defined in `iac-workspace/docs/decisions/0008-host-pull-delivery.md`. VM boot, upgrade, rollback, and the routine host-owned updater remain separate implementation and validation work.
 
